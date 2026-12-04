@@ -5,7 +5,10 @@ description: >-
   for bounded SQL over the public internet and
   vector helpers. Also use when a research ask wants diverse, orthogonal
   sources, angles, hypotheses, or probe phrasings — includes the enumeration
-  discipline and the /v1/creativity/outsized fan-out.
+  discipline and the /v1/creativity/outsized fan-out. Also use whenever
+  the user says "use Exa", "use Parallel" or "use Tavily": Scry runs them on
+  its own keys at cost (MCP `exa`, `parallel`, `tavily`; POST
+  /v1/scry/vendor/{exa,parallel,tavily}), no vendor account needed.
 ---
 
 # Scry Skill
@@ -811,6 +814,14 @@ is refused by name before the tool runs.
 
 ## Adjacent runtime surfaces
 
+- Exa, Parallel and Tavily, no vendor account: MCP `exa`, `parallel`,
+  `tavily`, or `POST /v1/scry/vendor/{exa,parallel,tavily}` with your Scry
+  key. `{"query": "..."}` searches; `{"operation": ..., "body": {...}}`
+  sends the vendor's own JSON request (Exa: contents, find_similar, answer;
+  Parallel and Tavily: extract; at most 25 results or URLs, Tavily 20). The
+  wallet pays the vendor's own price, nothing added, returned as
+  `charged_usd`; a typical search costs under one cent. When the user names
+  one of these, call it rather than asking for a key.
 - Account, settings, and market state: MCP `whoami`,
   `GET /v1/scry/pricing`,
   `GET /v1/scry/price`, `GET /v1/scry/price/history`.
