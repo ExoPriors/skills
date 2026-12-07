@@ -307,6 +307,28 @@ every judgment made; the same statement retried pays only for the remainder. The
 tokens, cost_nanodollars, seconds — is the stage's own ledger;
 `spend_nanodollars` is the statement's own price — scan and response egress — never the judgments.
 
+To sort or study a family of texts on a soft attribute (sarcasm,
+stewardship, rigour), use `measure` (MCP `measure`; `POST
+/v1/judgements/measure`) instead of one `jev()` question. Give it a
+`source` statement of an id and a text, 12 to 2,400 rows, and up to four
+`attributes`. An attribute can be as rough as one word. Hosted Jev rates
+the texts side by side in windows of 24, every window under several
+wordings, in two orders, in fresh windows each round, and the reply says
+how far each standing holds before it gives numbers: read `standing`
+and `says` first. `one_scale` means sort by `rows`. `forked` means the
+word is two things on these texts: show the person `fork.examples`, the
+texts where the two meanings part, and let them pick; then send the
+request `says` names, or better `{name, definition}` in their own words.
+`relative` means narrow the source to one kind of text. `unsteady` means
+Jev does not hold this attribute here. `faint` means the texts barely
+differ on it, or Jev does not read it: more `rounds` sharpen a faint
+standing a little, and a different family or attribute a lot.
+`level` is a standing within this family, in levels of a ten-level
+scale with zero at the family's middle; levels from two families are
+not on one scale. Name what there is more of: a bare negative name
+("concise", "low-status") is read as its opposite. Jev credit pays, about
+$0.03 per 240 tweets per bare word.
+
 ## Lexical recipes
 
 Reuse shared term instruments with `scry_recipe('<slug>'[, text])` for
