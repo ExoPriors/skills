@@ -14,8 +14,8 @@ description: >-
 # Scry Skill
 
 Scry is read-only SQL (the Scry SQL dialect) over the public internet
-— Hacker News, Reddit, the Twitter archive, books, papers, forums, SEC
-filings, the crawl — one call from a question to its answer. Queries are
+— Hacker News, Reddit, the historical Twitter archive, books, papers,
+forums, SEC filings, the crawl — one call from a question to its answer. Queries are
 free while the system has slack: every query response reports `billing_mode`
 and `spend_nanodollars`, and the money arguments (`x-scry-budget`,
 `x-scry-max-seconds`; MCP `budget_nanodollars`, `max_seconds`) are
@@ -238,7 +238,7 @@ not a corpus-wide availability claim.
 MCP `sql` with `q` requires one registered `relation`, never `"*"`.
 It returns ordinary SQL rows and the executed `compiled_sql`; it does not
 silently weaken a zero-result query. Inspect that SQL before interpreting
-membership. With `explain: true`, the statement is validated and its
+membership. With `explain: true`, the statement is validated and
 the engine's index analysis is returned without executing the corpus query,
 beside a `forecast` — `rows_est`, `bytes_est_uncompressed` and `seconds_est`
 from the measured rows and bytes per granule and the measured scan rate,

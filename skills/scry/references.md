@@ -355,7 +355,7 @@ shot, each written from its own server-drawn cell on its own small model
 — a consolidated `nugget` (`consolidated: false` when the consolidation
 pass failed; the field still stands), `shots: {requested, returned,
 failed}`, `usage: {input_tokens, output_tokens, cost_usd}`, and
-`elapsed_ms`. On MCP the same call is `scry_creativity {brief, shots}`.
+`elapsed_ms`. On MCP the same call is `creativity {brief, shots}`.
 It settles against the account's Scry balance only (a caller-supplied
 provider key is refused: the fleet stays a black box), takes one to four
 minutes, and is marked experimental. Treat the candidates as directions
@@ -418,7 +418,7 @@ Climb it; most questions resolve before the top.
    true`: where a vocabulary appears across every corpus, with per-relation
    denominators, in one call. This is the "which community talks like
    this" question answered without reading anything.
-8. **Semantic escalation** — only now: `scry_embed` neighbors to find the
+8. **Semantic escalation** — only now: `embed` neighbors to find the
    vocabulary you could not guess, fed back down the ladder as tokens.
 
 ### The ladder of proof
@@ -578,8 +578,7 @@ The quantifier chain is one column of a larger map. Every search operator
 is an arrow between sorts — term → span → doc → thread → author → cohort →
 community → time → graph — and enumerating by signature is what makes the
 space finite and the gaps visible. Four literatures were paneled to fill
-it (raw surveys with citations:
-`~/Projects/scratch/operator-space-2026-08-25/`): the operator-richest
+it: the operator-richest
 query languages ever built (INQUERY/Indri, Westlaw/Lexis, CQP, Lucene
 spans, Sphinx, Xapian, PubMed), formal algebras (generalized quantifiers,
 Allen intervals, temporal logic, relational division, Kleene algebra),
@@ -690,8 +689,8 @@ reached an apology" are grouped every/some over descendants, distinct
 questions from any linear timeline.
 
 **8. Epistemic plane.** The reasoning-register recipes are operators for
-*how a text knows what it claims*. The families worth holding (licenses
-in the survey): hedge/booster; Appraisal ENGAGEMENT (entertain /
+*how a text knows what it claims*. The families worth holding:
+hedge/booster; Appraisal ENGAGEMENT (entertain /
 attribute-acknowledge vs attribute-distance / proclaim / disclaim — the
 dogmatism-vs-dialogism dial); evidential source-type (perception,
 inference, assumption, reportative, quotative); attribution-verb
@@ -823,7 +822,7 @@ Choosing:
   always bound it with a sampled subquery (`... WHERE
   scry_recipe('slug') LIMIT 200`), never a bare full-relation aggregate.
 - **`scry_recipe_density` counts every member pattern over every row it
-  touches and accepts recipes of at most 256 terms — bound its input cohort
+  touches** and accepts recipes of at most 256 terms — bound its input cohort
   or window; it does not add a hidden membership predicate or engage the
   text index.
 - **`scry_recipe_near` is a per-row position scan** — bound it to a
