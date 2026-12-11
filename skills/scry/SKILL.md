@@ -319,6 +319,8 @@ and `says` first. `one_scale` means sort by `rows`. `forked` means the
 word is two things on these texts: show the person `fork.examples`, the
 texts where the two meanings part, and let them pick; then send the
 request `says` names, or better `{name, definition}` in their own words.
+`sparse` means a few texts stand apart (`apart.ids`) and the rest barely
+differ: use it to find those few, not to rank the rest.
 `relative` means narrow the source to one kind of text. `unsteady` means
 Jev does not hold this attribute here. `faint` means the texts barely
 differ on it, or Jev does not read it: more `rounds` sharpen a faint
@@ -327,7 +329,9 @@ standing a little, and a different family or attribute a lot.
 scale with zero at the family's middle; levels from two families are
 not on one scale. Name what there is more of: a bare negative name
 ("concise", "low-status") is read as its opposite. Jev credit pays, about
-$0.03 per 240 tweets per bare word.
+$0.03 per 240 tweets per bare word. A measure once admitted runs to its
+end and is charged whole, whether or not the caller is still connected:
+give the client 70 seconds before it retries.
 
 ## Lexical recipes
 
