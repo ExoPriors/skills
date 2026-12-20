@@ -684,7 +684,7 @@ the complete document. Start-here relations by family (tier per `?mode=index`):
 | `government.positions` / `government.election_results` / `government.officeholder_records` | Typed public-office relations (one person, office and term per source roster; one candidate's votes per contest cell and `vote_mode`) over the `officeholder_records` envelope, entered from `positions` |
 | `yc.companies` | Y Combinator company directory: every batch's company cards (name, one-liner, description, batch, status, industries, tags, locations, team size); the newest `observed_on` per `yc_id` is the current state |
 | `epstein.artifacts` | Source-native Epstein artifact index across DOJ and other public releases |
-| `agents.skills` | Parsed SKILL.md documents from public agent-skill repositories |
+| `agents.skills` | Parsed GitHub SKILL.md files, one row per `(source, repo, path)`. Updates can replace a file; no revision history is served. |
 | `lexicons.entries` | English lexicon envelopes: Wiktionary (kaikki.org) and GCIDE/Webster 1913 |
 | `amazon.reviews` / `amazon.items` | Amazon Reviews 2023 (McAuley Lab): product reviews 1996 to 2023-09 with full-text `text`, and the item catalog (its contract states the loaded fraction); join on `parent_asin` |
 | `orkut.topics` / `orkut.replies` | Orkut community forums 2004–2014 from the Wayback Machine (`body` full-text indexed), mostly Brazilian Portuguese |
@@ -712,11 +712,11 @@ name.
 Each relation's contract gives `freshness` as a class beside the measured
 lag: `live` (new rows arrive within 15 minutes), `hourly` (within an hour),
 `daily` (within a day), `periodic` (a longer scheduled cadence), or `frozen`
-(no scheduled cadence: the lane is stopped, loads on demand, or waits on an
-upstream release). `freshness_lag_seconds` is the
-age of the newest indexed row at the last probe, `null` before the first. Read
-the lag against the class, not against the clock: a `frozen` relation's lag is
-the time since its last on-demand or upstream-release landing, not a fault. The document identifies relations by `relation` only —
+(no fixed schedule promised for this relation; rows can still arrive, as
+on `agents.skills`). `freshness_lag_seconds` is the age of the newest
+indexed row at the last probe, `null` before the first or when no watermark
+was found. A `frozen` relation's lag alone does not indicate a missed update.
+The document identifies relations by `relation` only —
 probe SQL, loader identity, and cadence numbers are not served. An `explain`
 forecast gives the physical table each read touches beside its `relation`;
 only the relation name is queryable.
