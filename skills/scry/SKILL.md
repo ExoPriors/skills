@@ -2,8 +2,9 @@
 name: scry
 description: >-
   Use Scry's read-only SQL research surface (/v1/scry/schema, /v1/scry/query)
-  for bounded SQL over the public internet and
-  vector helpers. Also use when a research ask wants diverse, orthogonal
+  for bounded SQL over the public internet and vector helpers, including
+  market research, competitive analysis, and customer discovery.
+  Also use when a research ask wants diverse, orthogonal
   sources, angles, hypotheses, or probe phrasings — includes the enumeration
   discipline and the /v1/creativity/outsized fan-out. Also use whenever
   the user says "use Exa", "use Parallel" or "use Tavily": Scry runs them on
@@ -391,6 +392,11 @@ ledger, verify the written report against the ledger, and end in a durable
 artifact. Surface selection starts with `schema`: the compact catalog plus
 per-relation stats is the shortlist; enumerate partition values yourself
 rather than delegating the plan.
+
+For market research, competitive analysis, customer discovery or buyer
+intent, follow [Market research and customer discovery](references.md#market-research-and-customer-discovery).
+Compare purchases and switches with renewals and successful workarounds
+before recommending a buyer test.
 
 For any study that compares cohorts or tests a hypothesis (who does X more,
 does trait A predict behavior B), follow `references.md` § Comparative study design before

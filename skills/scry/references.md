@@ -170,6 +170,181 @@ cells; unless a tool is named as doing the work, everything below is client-side
   record_ref. Output: fabrication and omission rates vs summary length.
   Refuter: a grade without a ref; reconstructor peeking at originals.
 
+## Market research and customer discovery
+
+**Start with the decision.** Would a particular buyer pay to replace a
+workaround, or does their existing plan already solve the job? Specify
+segment, geography, period, trigger and price. Link the probe ledger to
+one row per buying event: dated source and locator, buyer and user roles
+if known, task, action, cost or consequence, evidence for and against.
+Distinguish buyer reports, vendor claims and your inference.
+
+### Where to look
+
+Scale the search to the decision. For a broad study, planning targets
+might be 25–40 products, 3–5 public leaders and 100+ individual reviews.
+Report actual coverage and gaps beside targets; these aren't stopping rules.
+
+- **Alternatives.** Start from buyer shortlists and replies. Merge brands
+  and domains by product; include adjacent tools, building in-house and
+  doing nothing. Check each alleged gap against dated docs and pricing
+  for that task, tier, unit and add-ons. What changed for the buyer in
+  the vendor's case study? Can an independent account confirm it?
+- **Leaders.** Define a win (e.g. a buyer naming whom they chose over
+  whom). Label proxies like segment revenue; note missing private firms.
+  Compare management claims with analyst Q&A on actual earnings calls;
+  cite issuer, fiscal period, speaker and passage. Filings and recaps
+  are separate sources.
+- **Reviews.** Sample dated, product-matched reviews across platforms
+  (G2, Capterra, Trustpilot, app stores), periods and ratings. Keep the
+  original ID, sort order and incentive status, including unknown.
+  Check for syndication; count a review once, never a page or star total.
+  Compare theme hits / reviews read within each stratum, including high
+  ratings. Keep unrated and conflicting evidence visible.
+- **Communities.** Follow the thread through fixes, failed switches,
+  renewals and cancellations. Flag sellers. Merge confirmed retellings
+  of one incident, not similar text or everyone in a thread. Preserve
+  dissenting replies and distinguish independent buyers from witnesses.
+
+**Decide.** Rank gaps by cost incurred, recurrence across independent
+buyers and what the best workaround still fails to do. State the strongest
+case for purchase and a rival explanation (price, distribution, switching
+cost). Predict where they diverge; check a held-out community and a rival's
+docs. Cite both sides and say what changed: pilot, narrow or drop.
+
+**Next conversation.** Shortlist organizations by a dated public trigger;
+verify the event, user and budget holder separately. Include satisfied
+teams. Ask to see the last incident, what they tried, what it cost and
+who approved staying or switching. Set a rejection rule first: e.g. offer
+ten qualified teams a $200 pilot; revisit if fewer than two budget holders
+commit within 30 days. Log commitments, refusals and nonresponses separately.
+Keep outreach in draft unless asked to send it.
+
+### Buyer evidence queries
+
+Bind placeholders through MCP `sql`'s `params`; save them with the probe.
+Windows are UTC `[lo, hi)`. Use one distinctive lowercase `token`. On a
+complete scan, `eligible_n` counts matching keys before the cap; read it
+once per stratum, not once per row. Report numbers drawn, read, excluded
+and independent events separately. Don't infer market prevalence.
+
+**Vendor, transcript or review pages.** Run per exact `host` (including
+docs hosts) and lowercase RE2 `pattern` on URL/title, e.g. `pricing|plans`.
+Up to 20 newest matching URLs. `crawl.current` tests the latest successful
+extraction per URL, not the latest historical version that matched.
+`observed_at` dates the capture, not when a price or policy took effect.
+
+```sql
+SELECT url, title, observed_at, count() OVER () AS eligible_n
+FROM crawl.current
+WHERE host = {host:String} AND match(lower(concat(url, ' ', title)), {pattern:String})
+ORDER BY observed_at DESC, url LIMIT 20
+```
+
+Read the page before citing it. Start `pos` at 1. Advance by the number
+of characters returned until you've read `chars`; if a cell is cut, reduce
+the window and retry that position. Restart if the capture changes.
+
+```sql
+SELECT observed_at, lengthUTF8(text) AS chars,
+       substringUTF8(text, {pos:UInt64}, 4000) AS excerpt
+FROM crawl.current WHERE host = {host:String} AND url = {url:String} LIMIT 1
+```
+
+**Reddit posts.** One exact subreddit. Keep the **latest matching** reading
+per ID: a later edit may no longer mention the token. For **latest overall**
+in that scope, move `hasToken` outside the inner query, projecting
+`search_text_lc` through it. Both Reddit queries sort by the state clock,
+then retrieval; remaining ties use full fields for repeatability, not
+chronology. Inspect conflicting versions before relying on one.
+
+Use local wording for the two RE2 hints (e.g. `switch|migrat|cancel` and
+`stay|renew|solved`). Draw up to five IDs per combination, including both
+and neither, at most 20 total. Keep the seed fixed. Hints aren't intent:
+read the full post and replies, replacing `scry_snap` with the original field.
+
+```sql
+SELECT id, created_utc, state_observed_at, retrieved_on, title,
+       scry_snap(selftext, 400) AS excerpt, switch_hint, stay_hint,
+       count() OVER (PARTITION BY switch_hint, stay_hint) AS eligible_n
+FROM (
+  SELECT id, created_utc, state_observed_at, retrieved_on, title, selftext,
+         match(search_text_lc, {switch_re:String}) AS switch_hint,
+         match(search_text_lc, {stay_re:String}) AS stay_hint
+  FROM reddit.posts
+  WHERE subreddit = {sub:String} AND created_utc >= {lo:DateTime}
+    AND created_utc < {hi:DateTime} AND hasToken(search_text_lc, {token:String})
+  ORDER BY state_observed_at DESC, retrieved_on DESC NULLS LAST, created_utc, title, selftext
+  LIMIT 1 BY id
+)
+ORDER BY switch_hint, stay_hint, cityHash64({seed:UInt32}, id), id
+LIMIT 5 BY switch_hint, stay_hint LIMIT 20
+```
+
+**Replies.** Bare `post` ID; start with its UTC day through 30 days later
+(exclusive). Keep the latest overall per comment in that thread/window,
+including removal markers as gaps. `thread_n` counts IDs before the cursor.
+Start at `after_time = lo`, `after_id = ''`; take up to 20 per page, then
+pass the last `(created_utc, id)` until empty. Keep bounds fixed; reconcile
+unique IDs against `thread_n` and recheck if captures change. Follow
+`parent_id` (`t3_` post, `t1_` comment); widen the window for later replies.
+
+```sql
+SELECT id, parent_id, created_utc, state_observed_at, retrieved_on, thread_n,
+       scry_snap(body, 500) AS excerpt
+FROM (
+  SELECT *, count() OVER () AS thread_n
+  FROM (
+    SELECT id, parent_id, created_utc, state_observed_at, retrieved_on, body
+    FROM reddit.comments
+    WHERE link_id = concat('t3_', {post:String})
+      AND created_utc >= {lo:DateTime} AND created_utc < {hi:DateTime}
+    ORDER BY state_observed_at DESC, retrieved_on DESC NULLS LAST, created_utc, parent_id, body
+    LIMIT 1 BY id
+  )
+)
+WHERE (created_utc, id) > ({after_time:DateTime}, {after_id:String})
+ORDER BY created_utc, id LIMIT 20
+```
+
+**Held-out forum.** Pick an enumerated `site_key`. Keep the latest matching
+reading per `post_key` and draw up to 20 items without action hints. Read
+their threads by `thread_key`.
+
+```sql
+SELECT post_key, thread_key, uri, original_timestamp, scry_snap(payload, 400) AS excerpt,
+       count() OVER () AS eligible_n
+FROM (
+  SELECT post_key, thread_key, uri, original_timestamp, payload
+  FROM forums.posts
+  WHERE site_key = {site:String} AND is_deleted = 0 AND hasToken(lower(payload), {token:String})
+    AND original_timestamp >= {lo:DateTime} AND original_timestamp < {hi:DateTime}
+  ORDER BY observed_on DESC, original_timestamp, thread_key, uri, payload
+  LIMIT 1 BY post_key
+)
+ORDER BY cityHash64({seed:UInt32}, post_key), post_key LIMIT 20
+```
+
+**Role leads.** Use a few Greenhouse snapshot days. Test the title on the
+latest overall reading per board and posting in that window, not its last
+matching title. Same-day ties break by hash then displayed fields. Up to
+20 most recently seen postings; verify dates, status and duplicate locations.
+A posting identifies a possible owner, not a budget.
+
+```sql
+SELECT board, source_record_id, observed_on, title_lc, posting, count() OVER () AS eligible_n
+FROM (
+  SELECT board, source_record_id, observed_on, title_lc,
+         JSONExtractString(payload, 'record', 'absolute_url') AS posting
+  FROM jobs.postings
+  WHERE source_key = 'greenhouse_boards' AND observed_on >= {lo:Date} AND observed_on < {hi:Date}
+  ORDER BY observed_on DESC, payload_hash, title_lc, posting
+  LIMIT 1 BY board, source_record_id
+)
+WHERE hasToken(title_lc, {token:String})
+ORDER BY observed_on DESC, board, source_record_id LIMIT 20
+```
+
 ## Comparative study design
 
 Governs any Scry study that compares cohorts or tests a hypothesis ("do X-people
