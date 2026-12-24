@@ -868,12 +868,14 @@ is refused by name before the tool runs.
   come from `GET /v1/scry/account` (`spend_today_usd`, `queries_today`).
 - Every query response includes a `coverage` block: one entry per referenced
   relation with its measured `extent`, declared `known_holes`,
-  `freshness_lag_seconds`, and — when one row is an observation rather than
-  the entity — `grain` (`logical_key`, `version_column`): on such a relation
-  a plain `SELECT` returns revisions, a key can recur, `count()` counts
-  revisions; count entities with `uniqExact(<logical_key>)` and keep one
-  row per entity with `ORDER BY <version_column> DESC LIMIT 1 BY
-  <logical_key>`. Read the block before you interpret an empty result.
+  `freshness_lag_seconds`, and, when a key can recur, `grain`. `count()`
+  counts rows; `uniqExact(<logical_key>)` counts entities. For revision
+  histories with a `version_column`, `ORDER BY <version_column> DESC
+  LIMIT 1 BY <logical_key>` keeps a latest row. On chunked embeddings
+  the key groups **siblings**, not revisions. To read all chunks of an
+  item, filter by its key and order by `chunk_index` across all observation
+  dates. Collapse to one nearest chunk only for an item-level ranking.
+  Read the block before you interpret an empty result.
   Zero rows inside a measured extent with no known hole is meaningful
   absence; zero rows outside it means the range is not indexed. An empty
   result also includes `empty_result_note` stating this rule, and its typed
