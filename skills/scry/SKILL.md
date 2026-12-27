@@ -846,11 +846,20 @@ is refused by name before the tool runs.
 
 ## Adjacent runtime surfaces
 
+- `fetch` hydrates a record or a **stored** URL, never the live site.
+  `page_as_of` selects a stored capture. On a miss both can send the URL
+  to the Internet Archive unless `archive: false`. For a historical cutoff
+  that also excludes later observations from counts, history and diffs,
+  use `page_as_of` with `as_of`, `limit_to_as_of: true`, `archive: false`.
 - Exa, Parallel and Tavily, no vendor account: MCP `exa`, `parallel`,
   `tavily`, or `POST /v1/scry/vendor/{exa,parallel,tavily}` with your Scry
   key. `{"query": "..."}` searches; `{"operation": ..., "body": {...}}`
   sends the vendor's own JSON request (Exa: contents, find_similar, answer;
-  Parallel and Tavily: extract; at most 25 results or URLs, Tavily 20). The
+  Parallel and Tavily: extract; up to 25 results or URLs except Tavily and
+  Parallel extract, 20). For public pages via Parallel, use
+  `{"operation":"extract","body":{"urls":["https://example.org/"],"mode":"fast","advanced_settings":{"full_content":true}}}`.
+  Scry offers only passive Fast extraction; the result can be cached and
+  `acquired_at` is rounded to a UTC day. Check errors and warnings. The
   wallet pays the vendor's own price, nothing added, returned as
   `charged_usd`; a typical search costs under one cent. When the user names
   one of these, call it rather than asking for a key.
