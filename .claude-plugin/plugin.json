@@ -1,11 +1,23 @@
 {
   "name": "scry",
   "displayName": "Scry",
-  "description": "Programmatic search over Scry's public corpora: bounded Scry SQL, the search grammar, compositional embeddings, and the saturation frame — plus the hosted Scry MCP server, wired on install.",
-  "version": "1.1.0",
-  "author": { "name": "ExoPriors", "email": "contact@exopriors.com", "url": "https://scry.io" },
+  "description": "Search the public internet with Scry SQL and embeddings. Includes the Scry skill and the hosted MCP server.",
+  "version": "1.2.0",
+  "author": {
+    "name": "Unflatten",
+    "url": "https://unflatten.com"
+  },
   "homepage": "https://scry.io",
-  "repository": "https://github.com/ExoPriors/skills",
+  "repository": "https://github.com/UnflattenHQ/skills",
   "license": "MIT",
-  "keywords": ["search", "sql", "research", "corpora", "embeddings", "scry"]
+  "keywords": [
+    "search",
+    "sql",
+    "research",
+    "corpora",
+    "embeddings",
+    "scry"
+  ],
+  "icon": "./.claude-plugin/icon.jpg",
+  "privacyPolicyUrl": "https://scry.io/legal/privacy"
 }

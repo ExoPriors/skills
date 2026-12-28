@@ -1,12 +1,15 @@
 {
-  "name": "exopriors",
-  "description": "ExoPriors plugins: Scry — programmatic search over public corpora.",
-  "owner": { "name": "ExoPriors", "email": "contact@exopriors.com", "url": "https://scry.io" },
+  "name": "unflatten",
+  "description": "Scry for Claude Code, by Unflatten.",
+  "owner": {
+    "name": "Unflatten",
+    "url": "https://unflatten.com"
+  },
   "plugins": [
     {
       "name": "scry",
-      "source": ".",
-      "description": "Programmatic search over Scry's public corpora: bounded Scry SQL, the search grammar, compositional embeddings, and the saturation frame — plus the hosted Scry MCP server, wired on install."
+      "source": "./",
+      "description": "Search the public internet with Scry SQL and embeddings. Includes the Scry skill and the hosted MCP server."
     }
   ]
 }

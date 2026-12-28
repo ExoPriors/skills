@@ -114,7 +114,7 @@ orientation.
 1. Load the durable key from `~/.config/scry/env` (legacy `~/.scry/.env`
    still honored). Context is readable without a
    credential; schema, stats, and queries require your key. When the Scry
-   MCP server is connected (the ExoPriors/skills plugin wires
+   MCP server is connected (the Scry plugin for Claude Code connects to
    `mcp.scry.io` on install), use its tools directly — the OAuth
    connection is the credential and no key file is needed; the key path
    below serves raw HTTP. If neither an MCP connection nor a key is
@@ -1046,20 +1046,3 @@ is refused by name before the tool runs.
 Report the question, exact SQL, relation, row count, duration when returned,
 truncation state, and source-coverage limits. Preserve source identity and
 state coverage and freshness limits.
-
-## Test wallets (automated rail)
-
-Test wallets are never the operator's concern (2026-09-09: "I shouldn't be
-having to think about test wallets. That is an automated thing"). The two
-pricing-lane test accounts (vault `secret/secret/scry/test-account-pricing-lanes` — the kv mount nests a second `secret/`; the key is a `scry_…` string, read it with `vault kv get -mount=secret -field=SCRY_TEST_API_KEY secret/scry/test-account-pricing-lanes` from a script file, never echoed
-= `SCRY_TEST_API_KEY`, `…-2` = `SCRY_TEST2_API_KEY`) are restored to $20
-of scry_credit (her sizing, 2026-09-09: "test wallets can have $20") and
-$10 of promo_credit (2026-09-10: "fund our test accounts so we can test
-things" — provider inference arms from promo_credit + cash only, so the
-MCP chat and creativity doors need it) by `bin/topup-test-wallets.sh` —
-the same grant pair the signup path writes (wallet_events +
-wallet_entries, under the wallet's advisory lock; balances are
-trigger-maintained), never above those targets, never on a customer; a
-daily timer runs it unattended. Every storm/kill drill script
-calls it first; run it yourself before any drill that spends test credit,
-and never report test-wallet balances as something she must handle.
