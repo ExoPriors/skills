@@ -41,7 +41,12 @@ LIMIT 5
 
 The earliest match in Scry’s archive is [tomh’s post on February 3, 2009](https://news.ycombinator.com/item?id=463793). The title calls it a “Research Paper on Peer-to-Peer Electronic Cash.” That tells you how one reader introduced Bitcoin. What did the next four call it?
 
-## Skills
+## Go further
+
+[Find evidence from buyers](skills/scry/references.md#buyer-evidence-queries) · [Compare two groups](skills/scry/references.md#comparative-study-design) · [Keep a search log](skills/scry/references.md#probe-ledger)
+
+<details>
+<summary>When does an agent load this skill?</summary>
 
 <!-- skills:begin -->
 | Skill | Use when |
@@ -49,4 +54,7 @@ The earliest match in Scry’s archive is [tomh’s post on February 3, 2009](ht
 | **scry** | Use Scry's read-only SQL research surface (/v1/scry/schema, /v1/scry/query) for bounded SQL over the public internet and vector helpers, including market research, competitive analysis, and customer discovery. Also use when a research ask wants diverse, orthogonal sources, angles, hypotheses, or probe phrasings — includes the enumeration discipline and the /v1/creativity/outsized fan-out. Also use whenever the user says "use Exa", "use Parallel" or "use Tavily": Scry runs them on its own keys at cost (MCP `exa`, `parallel`, `tavily`; POST /v1/scry/vendor/{exa,parallel,tavily}), no vendor account needed. |
 <!-- skills:end -->
 
-[Unflatten](https://unflatten.com) · [Report a problem](CONTRIBUTING.md) · [MIT license](LICENSE)
+</details>
+
+
+[Unflatten](https://unflatten.com) · [Report a problem](CONTRIBUTING.md) · [Privacy](https://scry.io/legal/privacy) · [MIT license](LICENSE)
