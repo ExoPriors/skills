@@ -851,6 +851,17 @@ is refused by name before the tool runs.
   to the Internet Archive unless `archive: false`. For a historical cutoff
   that also excludes later observations from counts, history and diffs,
   use `page_as_of` with `as_of`, `limit_to_as_of: true`, `archive: false`.
+  To find exact wording, pass `fetch` e.g.
+  `{"id":"https://example.com/","find":"documentation","limit":300,"archive":false}`.
+  The case-sensitive search runs before display cuts. `passage.offsets`
+  lists up to eight matches; `text` shows the first in context. Give
+  `passage.reopen` to `fetch` to read that excerpt again, or edit its
+  `offset` and `limit` to see more. Positions count Unicode scalars from
+  zero, not bytes. To find another occurrence, add `find` back and set
+  `offset` to the next match. Keep the pin: a changed text must not stand
+  in for the one you cited. From `page_as_of`, use `capture_pin.url` as
+  `id` and just its `observed_at` and `text_sha256` fields as `pin`.
+  A miss in an incomplete or unavailable text cannot establish absence.
 - Exa, Parallel and Tavily, no vendor account: MCP `exa`, `parallel`,
   `tavily`, or `POST /v1/scry/vendor/{exa,parallel,tavily}` with your Scry
   key. `{"query": "..."}` searches; `{"operation": ..., "body": {...}}`
