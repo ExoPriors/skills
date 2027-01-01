@@ -524,17 +524,18 @@ POST /v1/creativity/outsized
 the axis bank and the candidate law (an inquiry cell delivers a research direction, never an invented document or quote) — `inquiry` (venue, era, stance, register, scale,
 inversion) for research direction, `artifact` (the default: lever,
 scale, time, inversion, audience, form, stance) for deliverables. The
-response
-includes `field: [{id, text}]` — one independent candidate per surviving
-shot, each written from its own server-drawn cell on its own small model
-— a consolidated `nugget` (`consolidated: false` when the consolidation
-pass failed; the field still stands), `shots: {requested, returned,
-failed}`, `usage: {input_tokens, output_tokens, cost_usd}`, and
-`elapsed_ms`. On MCP the same call is `creativity {brief, shots}`.
-It settles against the account's Scry balance only (a caller-supplied
-provider key is refused: the fleet stays a black box), takes one to four
-minutes, and is marked experimental. Treat the candidates as directions
-to probe, never as findings: step 4 still runs, and only rows ship.
+response includes `field: [{id, text}]` — one independent candidate per
+surviving shot from its own starting point — a consolidated `nugget`
+(`consolidated: false` when the comparison failed; the field still
+stands), `shots: {requested, returned, failed}`, `usage: {input_tokens,
+output_tokens, cost_usd}`, and `elapsed_ms`. On MCP use `creativity`
+with the same `brief`, `shots` and `field: "inquiry"` as above.
+
+Get permission for external inference. A stored OpenRouter key pays if
+set. Otherwise Scry charges promo credit or cash at provider cost plus
+10%, never signup credit. The `x-provider-key` header is refused.
+Retries and the final comparison can add paid requests. Treat the
+candidates as directions to probe: step 4 still runs, and only rows ship.
 
 Know the instrument. The artifact bank is built for rules, objects,
 scenes, and clauses; run on a research brief it returns a field about
