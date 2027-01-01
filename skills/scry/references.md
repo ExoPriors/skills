@@ -2,10 +2,11 @@
 
 ## Deep research operations
 
-The higher-order loop for multi-step research over Scry: plan surfaces, fan out
-lexically, keep a probe ledger, compare bounded lexical and semantic pools,
-adjudicate with denominators, externalize. Cohort inference: § Comparative
-study design; covering open possibility spaces: § Orthogonal enumeration.
+Web search and the nearest *k* embeddings give you examples. Define a
+matching set in SQL and you can count posts, group them by author, or
+use their IDs to find replies that never mention the search terms.
+See `guide {"tool":"sql","section":"composition"}`,
+§ Comparative study design and § Orthogonal enumeration.
 
 ### Operating loop
 
@@ -15,9 +16,9 @@ study design; covering open possibility spaces: § Orthogonal enumeration.
    of candidate relations (`SELECT site_key, count() AS n FROM forums.posts
    GROUP BY site_key ORDER BY n DESC LIMIT 100`) and account for truncated rosters.
 3. **Fan out lexically** per lane; **record every bounded probe** (below).
-4. **Audit lexical recall** with an independent semantic arm under matched
-   eligibility (§ Registered vector helpers); hydrate both arms before judging.
-5. **Adjudicate with denominators**, then **externalize** result and ledger.
+4. **Look for misses.** Search by meaning under the same eligibility rules
+   (§ Registered vector helpers). Read examples unique to each search.
+5. **Report** the result, denominator, gaps and probe ledger.
 
 ### Lexical fanout
 
@@ -27,11 +28,33 @@ each hypothesis into variants: insider jargon beside formal names; exact
 phrases; product and code names; abbreviations, hyphenation, misspellings;
 per-source dialects (HN titles, Reddit bodies, and Mastodon posts word the
 same idea differently). Use `sql` with `q` plus one registered `relation` for
-a bounded page; use explicit `SELECT count() AS n ... WHERE scry_lex(...)
-LIMIT 1` for counts. Inspect coverage and EXPLAIN; LIMIT bounds output, not reads.
+a bounded page. By default Jev ranks a limited pool of matches for a
+separate charge. `rerank_tier: "off"` removes the ranking, not the limit.
+For a rate use `countIf(scry_lex(...))` beside `count()` over all eligible
+rows. Inspect coverage and EXPLAIN; LIMIT bounds output, not reads.
 Mine further variants from matching rows (§ Shape probes, § Vocabulary
 expansion); zero counts are vocabulary findings. Stop when two consecutive
 rounds of fresh variants surface nothing new - never at a fixed probe count.
+
+**Read what a second wording adds.** In the [monthly HN counts](SKILL.md#model-perm-rand-for-research-leads),
+`either_form - hits` is the number of posts that match “laid off” but
+not “layoffs”. To inspect that difference across the year, keep the
+same filters and draw up to 20 posts in a repeatable order:
+
+```sql
+SELECT hn_id, concat('hackernews:', toString(hn_id)) AS record_ref
+FROM hackernews.items
+WHERE kind = 'post' AND original_timestamp >= '2024-01-01' AND original_timestamp < '2025-01-01'
+  AND scry_lex('"laid off" -layoffs', search_text_lc)
+ORDER BY cityHash64(7, hn_id), hn_id LIMIT 20
+```
+
+Pass each `record_ref` as `id` to `fetch`. Is the writer describing
+their own job loss or linking to a news story? For a different draw,
+`sample {"phrase":"laid off","lanes":["hackernews.items"],"seed":7}`
+draws from HN documents containing that exact phrase, so comments,
+other years and posts containing both forms are eligible.
+`stratum.total_rows` counts documents in that population, not posts per month.
 
 ### Probe ledger
 
@@ -116,6 +139,10 @@ cells; unless a tool is named as doing the work, everything below is client-side
   candidate order, swapped synonym recipes. Check: explain flips; verify the perturbation preserved meaning.
 - **Temporal pre-registration** - freeze predictions, vocabulary, and exposure policy in
   a versioned artifact. Check: pre-cutoff evidence excludes training-time leakage.
+- **Same claim, different models** - with approval for each external
+  call and charge, vary only `model` in `chat`. Compare `served_model`
+  before attributing a disagreement. Keep each distinct test, even
+  one suggested by just one model. [Worked comparison](SKILL.md#challenge-one-hypothesis-across-models).
 - **Proposer/refuter separation** - `creativity` proposes from fresh server-side
   cells; a fresh context probes only to disconfirm. Check: refuters show probe rows.
 - **Counterexample-guided repair** - bounded loop: claim, counterexample search,
@@ -531,11 +558,13 @@ stands), `shots: {requested, returned, failed}`, `usage: {input_tokens,
 output_tokens, cost_usd}`, and `elapsed_ms`. On MCP use `creativity`
 with the same `brief`, `shots` and `field: "inquiry"` as above.
 
-Get permission for external inference. A stored OpenRouter key pays if
-set. Otherwise Scry charges promo credit or cash at provider cost plus
-10%, never signup credit. The `x-provider-key` header is refused.
-Retries and the final comparison can add paid requests. Treat the
-candidates as directions to probe: step 4 still runs, and only rows ship.
+Get permission to send the brief to a pool of external models and pay
+for inference. A stored OpenRouter key pays if set. Otherwise Scry
+charges promo credit or cash at provider cost plus 10%, never signup
+credit. The `x-provider-key` header is refused. Retries and the final
+comparison can add paid requests. The model can change on retry. For
+named models use separate `chat` calls ([routing and permissions](SKILL.md#diversity)).
+Test the leads in step 4.
 
 Know the instrument. The artifact bank is built for rules, objects,
 scenes, and clauses; run on a research brief it returns a field about
@@ -551,26 +580,23 @@ wide net behind them.
 
 ## What lexical search makes possible
 
-Read this when a question looks like it needs a model and might not. The
-text indexes (`hasToken`/`hasAnyTokens` posting lists, trigram n-grams for
-substrings and regex prefilters) answer over hundreds of millions of rows
-in seconds, and every answer has a denominator. That combination —
-speed plus a count you can defend — is what makes the shapes below
-possible at all. Each one is a plain SQL statement; nothing here needs an
-embedding until the last rung.
+Read this when a question looks like it needs a model and might not.
+`WHERE` selects matches. `countIf` counts those same matches without
+discarding the other rows. `GROUP BY` changes the unit of comparison.
+An index can reduce the rows scanned. You still need a denominator.
 
 ### The ladder of abstraction
 
 Climb it; most questions resolve before the top.
 
-1. **Token** — `hasToken(search_text_lc, 'mechinterp')`. One word, one
-   posting list, sub-second anywhere.
+1. **Token** — `hasToken(search_text_lc, 'mechinterp')`. A whole word
+   on a lowercase column. Check the relation's indexes with `explain`.
 2. **Phrase and proximity** — `scry_lex('"scaling laws"')`,
    `scry_lex('interpretability NEAR/50 circuits')`: recall on tokens,
    decide on positions.
-3. **Pattern** — `scry_lex('/GPT-[0-9]+(\.[0-9]+)?/')`: a regex over the
-   whole estate, prefiltered by its required literals so the index still
-   prunes; `explain: true` prices it before you spend.
+3. **Pattern** — `scry_lex('release /GPT-[0-9]+([.][0-9]+)?/')`:
+   require the word “release” and a model number on the same row.
+   The word bounds the regex search; it also changes what counts.
 4. **Recipe** — `scry_recipe('mech_interp')`: every surface form someone
    already derived and measured, as one operand; `scry_recipe_score
    ('vader_polarity')` as a per-row token-weighted signal, or
@@ -588,14 +614,14 @@ Climb it; most questions resolve before the top.
    days that match, then measure something else about them
    (§ Comparative study design owns the discipline).
 6. **Time series** — the same predicate under `GROUP BY
-   toStartOfMonth(...)`: a term's birth date, its peak, its decay. Every
-   concept has one; `mechinterp` did not exist in 2019.
-7. **Estate sweep** — `POST /v1/scry/compile` with `relation: "*"` and `counts:
-   true`: where a vocabulary appears across every corpus, with per-relation
-   denominators, in one call. This is the "which community talks like
-   this" question answered without reading anything.
-8. **Semantic escalation** — only now: `embed` neighbors to find the
-   vocabulary you could not guess, fed back down the ladder as tokens.
+   toStartOfMonth(...)`: first observed use in the period, peak,
+   decline. Report the number of eligible rows each month too.
+7. **Estate sweep** — `POST /v1/scry/compile` with `q`, `relation: "*"`
+   and `counts: true` requests bounded counts across text relations.
+   Inspect `count_sql`, `count_error` and `sweep_skipped`. MCP `sql`
+   takes one `relation` per `q`. A match count alone is not a rate.
+8. **Vocabulary from neighbors** — `embed` a passage. Read the nearest
+   texts for terms you missed, then count again with the expanded predicate.
 
 ### The ladder of proof
 
@@ -1625,10 +1651,10 @@ answered exhaustively, close the loop:
    text) and rank the same scope with `scry_vector_topk_distance`.
 3. Hydrate the ANN top rows and diff them against the lexical hits.
 
-ANN rows that the lexical net missed are the measured leak. Read them for
-the vocabulary you did not search — community phrasings rarely match the
-question's words — then add those tokens and probe again. Report recall as
-the result of this audit, never as an assertion.
+Check whether the semantic-only rows actually answer the question.
+For example, “3 relevant misses among 20 neighbors read” describes the
+ranked window, not recall across the archive. Read those misses for
+the vocabulary you did not search, then add those terms and probe again.
 
 ### Academic metadata joins
 

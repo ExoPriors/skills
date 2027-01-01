@@ -51,7 +51,7 @@ The earliest match in Scry’s archive is [tomh’s post on February 3, 2009](ht
 <!-- skills:begin -->
 | Skill | Use when |
 |-------|----------|
-| **scry** | Use Scry's read-only analytical SQL (/v1/scry/schema, /v1/scry/query) to date phrases, compare rates, follow citations and sample archives. Includes market research, competitive analysis, customer discovery and vector search. Use for diverse, orthogonal sources, angles, hypotheses or probe phrasings, including model-perm-rand (MCP creativity, field inquiry; /v1/creativity/outsized), or a second opinion via Scry chat (Kimi or explicitly requested Kimi Abliterated). Also use whenever the user says "use Exa", "use Parallel" or "use Tavily": Scry runs them on its own keys at cost (MCP `exa`, `parallel`, `tavily`; POST /v1/scry/vendor/{exa,parallel,tavily}), no vendor account needed. |
+| **scry** | Use Scry's read-only analytical SQL (/v1/scry/schema, /v1/scry/query) to date phrases in public archives, count matches, compare rates, sample passages and follow replies or citations. Includes market research, competitive analysis, customer discovery and vector search. Use for diverse, orthogonal sources, angles, hypotheses or probe phrasings, including model-perm-rand (MCP creativity, field inquiry; /v1/creativity/outsized). Use Scry chat for a second opinion or to challenge one hypothesis across models via OpenRouter presets or full model IDs. Kimi Abliterated requires an explicit request. Also use whenever the user says "use Exa", "use Parallel" or "use Tavily": Scry runs them on its own keys at cost (MCP `exa`, `parallel`, `tavily`; POST /v1/scry/vendor/{exa,parallel,tavily}), no vendor account needed. |
 <!-- skills:end -->
 
 </details>
